@@ -1,79 +1,75 @@
 <template>
   <div id="app">
     <h1>To-Do List</h1>
-    <to-do-form @todo-added="addToDo"></to-do-form>
+    <ToDoForm @todo-added="addToDo"></ToDoForm>
     <h2 id="list-summary" ref="listSummary" tabindex="-1">{{ listSummary }}</h2>
     <ul aria-labelledby="list-summary" class="stack-large">
-      <li v-for="item in ToDoItems" :key="item.id">
-        <to-do-item
+      <li v-for="item in toDoItems" :key="item.id">
+        <ToDoItem
           :label="item.label"
           :done="item.done"
           :id="item.id"
           @checkbox-changed="updateDoneStatus(item.id)"
           @item-deleted="deleteToDo(item.id)"
           @item-edited="editToDo(item.id, $event)">
-        </to-do-item>
+        </ToDoItem>
       </li>
     </ul>
   </div>
 </template>
 
-<script>
+<script setup>
+import { nanoid } from "nanoid";
+import { reactive, computed, useTemplateRef, defineOptions } from 'vue';
 import ToDoItem from "./components/ToDoItem.vue";
 import ToDoForm from "./components/ToDoForm.vue";
-import { nanoid } from "nanoid";
 
-export default {
-  name: "app",
-  components: {
-    ToDoItem,
-    ToDoForm,
+defineOptions({ name: "App" })
+
+const listSummaryRef = useTemplateRef("listSummary")
+
+const toDoItems = reactive([
+  { id: "todo-" + nanoid(), label: "Learn Vue", done: false },
+  {
+    id: "todo-" + nanoid(),
+    label: "Create a Vue project with the CLI",
+    done: true,
   },
-  data() {
-    return {
-      ToDoItems: [
-        { id: "todo-" + nanoid(), label: "Learn Vue", done: false },
-        {
-          id: "todo-" + nanoid(),
-          label: "Create a Vue project with the CLI",
-          done: true,
-        },
-        { id: "todo-" + nanoid(), label: "Have fun", done: true },
-        { id: "todo-" + nanoid(), label: "Create a to-do list", done: false },
-      ],
-    };
-  },
-  methods: {
-    addToDo(toDoLabel) {
-      this.ToDoItems.push({
-        id: "todo-" + nanoid(),
-        label: toDoLabel,
-        done: false,
-      });
-    },
-    updateDoneStatus(toDoId) {
-      const toDoToUpdate = this.ToDoItems.find((item) => item.id === toDoId);
-      toDoToUpdate.done = !toDoToUpdate.done;
-    },
-    deleteToDo(toDoId) {
-      const itemIndex = this.ToDoItems.findIndex((item) => item.id === toDoId);
-      this.ToDoItems.splice(itemIndex, 1);
-      this.$refs.listSummary.focus();
-    },
-    editToDo(toDoId, newLabel) {
-      const toDoToEdit = this.ToDoItems.find((item) => item.id === toDoId);
-      toDoToEdit.label = newLabel;
-    },
-  },
-  computed: {
-    listSummary() {
-      const numberFinishedItems = this.ToDoItems.filter(
-        (item) => item.done,
-      ).length;
-      return `${numberFinishedItems} out of ${this.ToDoItems.length} items completed`;
-    },
-  },
-};
+  { id: "todo-" + nanoid(), label: "Have fun", done: true },
+  { id: "todo-" + nanoid(), label: "Create a to-do list", done: false },
+])
+
+const listSummary = computed(() => {
+  const numberFinishedItems = toDoItems.filter(
+    (item) => item.done,
+  ).length;
+  return `${numberFinishedItems} out of ${toDoItems.length} items completed`;
+});
+
+function addToDo(toDoLabel) {
+  toDoItems.push({
+    id: "todo-" + nanoid(),
+    label: toDoLabel,
+    done: false,
+  });
+}
+
+function updateDoneStatus(toDoId) {
+  const toDoToUpdate = toDoItems.find((item) => item.id === toDoId);
+  toDoToUpdate.done = !toDoToUpdate.done;
+}
+
+function deleteToDo(toDoId) {
+  const itemIndex = toDoItems.findIndex((item) => item.id === toDoId);
+  toDoItems.splice(itemIndex, 1);
+  listSummaryRef.value.focus();
+}
+
+function editToDo(toDoId, newLabel) {
+  const toDoToEdit = toDoItems.find((item) => item.id === toDoId);
+  toDoToEdit.label = newLabel;
+}
+
 </script>
 
 <style>

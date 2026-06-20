@@ -5,7 +5,7 @@
         type="checkbox"
         class="checkbox"
         :id="id"
-        :checked="isDone"
+        :checked="done"
         @change="$emit('checkbox-changed')" />
       <label :for="id" class="checkbox-label">{{ label }}</label>
     </div>
@@ -32,53 +32,41 @@
     @edit-cancelled="editCancelled"></to-do-item-edit-form>
 </template>
 
-<script>
+<script setup>
+import { ref, defineProps, useTemplateRef, defineEmits, nextTick } from "vue";
 import ToDoItemEditForm from "./ToDoItemEditForm.vue";
 
-export default {
-  components: {
-    ToDoItemEditForm,
-  },
-  props: {
-    label: { required: true, type: String },
-    done: { default: false, type: Boolean },
-    id: { required: true, type: String },
-  },
-  data() {
-    return {
-      isEditing: false,
-    };
-  },
-  computed: {
-    isDone() {
-      return this.done;
-    },
-  },
-  methods: {
-    deleteToDo() {
-      this.$emit("item-deleted");
-    },
-    toggleToItemEditForm() {
-      console.log(this.$refs.editButton);
-      this.isEditing = true;
-    },
-    itemEdited(newLabel) {
-      this.$emit("item-edited", newLabel);
-      this.isEditing = false;
-      this.focusOnEditButton();
-    },
-    editCancelled() {
-      this.isEditing = false;
-      this.focusOnEditButton();
-    },
-    focusOnEditButton() {
-      this.$nextTick(() => {
-        const editButtonRef = this.$refs.editButton;
-        editButtonRef.focus();
-      });
-    },
-  },
-};
+const editButtonRef = useTemplateRef("editButton");
+const emit = defineEmits(["item-deleted", "item-edited", "checkbox-changed"])
+const { label, done, id } = defineProps({
+  label: { required: true, type: String },
+  done: { default: false, type: Boolean },
+  id: { required: true, type: String },
+});
+const isEditing = ref(false);
+
+function deleteToDo() {
+  emit("item-deleted");
+}
+
+function toggleToItemEditForm() {
+  console.log(editButtonRef.value);
+  isEditing.value = true;
+}
+
+async function itemEdited(newLabel) {
+  emit("item-edited", newLabel);
+  isEditing.value = false;
+  await nextTick();
+  editButtonRef.value.focus()
+}
+
+async function editCancelled() {
+  isEditing.value = false;
+  await nextTick();
+  editButtonRef.value.focus()
+}
+
 </script>
 
 <style scoped>

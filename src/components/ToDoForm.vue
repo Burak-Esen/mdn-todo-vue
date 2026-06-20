@@ -16,21 +16,17 @@
   </form>
 </template>
 
-<script>
-export default {
-  methods: {
-    onSubmit() {
-      if (this.label === "") {
-        return;
-      }
-      this.$emit("todo-added", this.label);
-      this.label = "";
-    },
-  },
-  data() {
-    return {
-      label: "",
-    };
-  },
-};
+<script setup>
+import { ref, defineEmits } from "vue";
+
+const label = ref("")
+const emit = defineEmits(["todo-added"])
+
+function onSubmit() {
+  if (label.value === "") {
+    return;
+  }
+  emit("todo-added", label.value);
+  label.value = "";
+}
 </script>

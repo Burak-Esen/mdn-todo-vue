@@ -22,40 +22,38 @@
   </form>
 </template>
 
-<script>
-export default {
-  props: {
-    label: {
+<script setup>
+import { defineProps, defineEmits, useTemplateRef, onMounted, ref } from "vue";
+
+const emit = defineEmits(["item-edited", "edit-cancelled"]);
+const labelInputRef = useTemplateRef("labelInput");
+const { label, id } = defineProps({
+  label: {
       type: String,
       required: true,
     },
-    id: {
-      type: String,
-      required: true,
-    },
-  },
-  data() {
-    return {
-      newLabel: this.label,
-    };
-  },
-  methods: {
-    onSubmit() {
-      if (this.newLabel && this.newLabel !== this.label) {
-        this.$emit("item-edited", this.newLabel);
-      } else {
-        this.onCancel();
-      }
-    },
-    onCancel() {
-      this.$emit("edit-cancelled");
-    },
-  },
-  mounted() {
-    const labelInputRef = this.$refs.labelInput;
-    labelInputRef.focus();
-  },
-};
+  id: {
+    type: String,
+    required: true,
+  }
+});
+const newLabel = ref(label);
+
+function onSubmit() {
+  if (newLabel.value && newLabel.value !== label) {
+    emit("item-edited", newLabel);
+  } else {
+    onCancel();
+  }
+}
+
+function onCancel() {
+  emit("edit-cancelled");
+}
+
+onMounted(() => {
+  labelInputRef.value.focus();
+});
 </script>
 
 <style scoped>
